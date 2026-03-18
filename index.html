@@ -4,6 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TechGear Pro - Electronics Store</title>
+    
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-LLVMVD9YEQ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-LLVMVD9YEQ');
+    </script>
+
+    <!-- Microsoft Clarity -->
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "vx7r9z9zkg");
+    </script>
     <style>
         * {
             margin: 0;
@@ -813,11 +832,11 @@
         </div>
         <div>
             <!-- Misaligned links: About Us goes to Support, Support goes to About Us -->
-            <a href="support.html">About Us</a>
+            <a href="support.html" onclick="trackEvent('misaligned_link_click', {link: 'about_us_clicked'})">About Us</a>
             <a href="mailto:youremail@email.com">Contact</a>
             <a href="#">Privacy Policy</a>
             <a href="#">Terms of Service</a>
-            <a href="about.html">Support</a> 
+            <a href="about.html" onclick="trackEvent('misaligned_link_click', {link: 'support_clicked'})">Support</a> 
         </div>
         <div style="margin-top: 12px; position: relative;">
             © 2024 TechGear Pro. All rights reserved.
@@ -968,6 +987,19 @@
             };
         }
 
+        // --- Custom Analytics Tracking ---
+        function trackEvent(eventName, eventParams = {}) {
+            // GA4 Tracking
+            if (typeof gtag === 'function') {
+                gtag('event', eventName, eventParams);
+            }
+            // MS Clarity Tracking
+            if (typeof clarity === 'function') {
+                clarity("set", eventName, "true");
+            }
+            console.log(`[Analytics] Tracked Event: ${eventName}`, eventParams);
+        }
+
         // Add a frustrating cart dodge
         function dodgeCart() {
             const icon = document.getElementById('cartIcon');
@@ -1008,6 +1040,7 @@
 
             if (productsToRender.length === 0) {
                 container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #444;">Did you mean something else? No products found. Or maybe there are. Try harder.</div>';
+                trackEvent('search_failure', { search_term: document.getElementById('searchInput').value });
                 return;
             }
 
@@ -1069,7 +1102,7 @@
                 <div class="cart-item">
                     <div class="cart-item-name" title="${item.name}">${item.name}</div>
                     <div class="cart-item-price">$${item.price}</div>
-                    <button class="cart-remove-challenge-btn" onclick="removeFromCart(${index})">rm</button>
+                    <button class="cart-remove-challenge-btn" onmouseover="trackEvent('cart_remove_dodge_attempt')" onclick="removeFromCart(${index})">rm</button>
                 </div>
             `).join('');
 
@@ -1118,6 +1151,7 @@
                     settingsPanel.style.bottom = '20px';
                 }, 10);
                 showFormMessage('warning', 'Warning: Unauthorized configuration access detected.');
+                trackEvent('settings_opened');
             } else {
                 settingsPanel.style.bottom = '-500px';
                 setTimeout(() => {
@@ -1144,6 +1178,7 @@
                         document.getElementById('fullName').value = '';
                         document.getElementById('email').value = '';
                         showFormMessage('warning', 'Oops, clicked outside the box. Data wiped for "security".');
+                        trackEvent('checkout_wipe', { reason: 'clicked_outside' });
                     }
                 }
             }
@@ -1162,6 +1197,7 @@
 
             if (!frustratingCheckbox.checked) {
                 showFormMessage('error', 'You must agree to the terms to cancel your order. Wait, complete your order.');
+                trackEvent('checkout_annoying_checkbox_error');
                 // Randomly uncheck it again just to annoy them
                 setTimeout(() => { frustratingCheckbox.checked = false; }, 100);
                 return;
